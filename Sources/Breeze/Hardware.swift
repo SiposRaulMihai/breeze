@@ -121,8 +121,9 @@ final class HardwareReader {
         case raw.hasPrefix("ISP"): return ("Image processor", .soc)
         case raw.hasPrefix("SOC MTR"): return ("SoC\(num)", .soc)
         case raw.hasPrefix("PMGR"): return ("Power manager\(num)", .soc)
-        case raw.hasPrefix("PMU2 tdie"): return ("PMU 2 die\(num)", .soc)
-        case raw.hasPrefix("PMU tdie"): return ("PMU die\(num)", .soc)
+        // On-die sensors. M2/M3/M4 expose no per-core pACC/eACC sensors, so these are the CPU reading there.
+        case raw.hasPrefix("PMU2 tdie"): return ("CPU die\(num) (cluster 2)", .cpu)
+        case raw.hasPrefix("PMU tdie"): return ("CPU die\(num)", .cpu)
         case raw.contains("tcal"): return nil
         case raw.hasPrefix("NAND"): return ("SSD", .storage)
         case raw.hasPrefix("gas gauge"): return ("Battery", .battery)

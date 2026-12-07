@@ -105,12 +105,17 @@ final class AppModel {
 
     func value(of id: String) -> Double? {
         switch id {
-        case VirtualSensor.cpu: sensors.filter { $0.group == .cpu }.map(\.value).max() ?? sensors.map(\.value).max()
-        case VirtualSensor.gpu: sensors.filter { $0.group == .gpu }.map(\.value).max()
-        case VirtualSensor.hottest: sensors.map(\.value).max()
+        // Raw, unidentified SMC keys (.other) never feed the virtual sensors: some read
+        // 10-15° hotter than the real chip and would pin a fan curve at full speed.
+        case VirtualSensor.cpu: maxOf(.cpu) ?? maxOf(.soc) ?? identified.map(\.value).max()
+        case VirtualSensor.gpu: maxOf(.gpu)
+        case VirtualSensor.hottest: identified.map(\.value).max()
         default: sensors.first { $0.id == id }?.value
         }
     }
+
+    private var identified: [Sensor] { sensors.filter { $0.group != .other } }
+    private func maxOf(_ g: SensorGroup) -> Double? { sensors.filter { $0.group == g }.map(\.value).max() }
 
     func sensorName(_ id: String) -> String {
         VirtualSensor.all.first { $0.id == id }?.name ?? sensors.first { $0.id == id }?.name ?? "Sensor"

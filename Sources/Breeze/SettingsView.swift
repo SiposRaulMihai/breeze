@@ -63,7 +63,7 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    LabeledContent("Breeze", value: "1.0")
+                    LabeledContent("Breeze", value: "1.0.1")
                 }
             }
             .formStyle(.grouped)
